@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy New Year 2026 - Fire Horse</title>
+    <style>
+        :root {
+            --viva-magenta: #BB2649;
+            --dark-magenta: #4A0E1D;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; background-color: #0a0a0a;
+            font-family: 'Segoe UI', system-ui, sans-serif; color: white;
+        }
+
+        #fireworksCanvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;
+            background: radial-gradient(circle at center, var(--dark-magenta) 0%, #050505 100%);
+        }
+
+        /* Entry Overlay */
+        #overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); z-index: 100;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 1s ease;
+        }
+
+        #startBtn {
+            padding: 18px 45px; font-size: 1.2rem; border: 2px solid var(--viva-magenta);
+            border-radius: 50px; background: transparent;
+            color: white; cursor: pointer; font-weight: bold;
+            letter-spacing: 2px; transition: all 0.3s;
+        }
+
+        #startBtn:hover {
+            background: var(--viva-magenta);
+            box-shadow: 0 0 30px var(--viva-magenta);
+        }
+
+        .content {
+            position: relative; z-index: 10; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; min-height: 100vh;
+            text-align: center; padding: 0 20px; box-sizing: border-box; pointer-events: none;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 8vw, 4.5rem); margin-bottom: 0.5rem;
+            color: var(--viva-magenta); text-shadow: 0 0 20px rgba(187, 38, 73, 0.8);
+        }
+
+        p {
+            width: 100%; max-width: 550px; line-height: 1.6;
+            font-size: clamp(0.95rem, 3vw, 1.1rem); background: rgba(0, 0, 0, 0.4);
+            padding: 25px; border-radius: 20px; backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="overlay">
+        <button id="startBtn">START CELEBRATION</button>
+    </div>
+    
+    <audio id="bgMusic" loop src="Hunting Soul.mp3"></audio>
+    <audio id="fireworkSfx" src="Firework - Sound Effect (HD).mp3"></audio>
+
+    <canvas id="fireworksCanvas"></canvas>
+
+    <div class="content">
+        <h1>Happy New Year 2026!</h1>
+        <h2>Year of the Fire Horse</h2>
+        <p>
+            Welcome to a year of passion, energy, and vibrant colors! 
+            Inspired by Pantone's Viva Magenta, let's embrace the fiery spirit of the Horse.
+            <br><br>
+            The Fire Horse brings boldness and creativity. 
+            May your year be filled with explosive joy!
+        </p>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        const bgMusic = document.getElementById('bgMusic');
+        const sfx = document.getElementById('fireworkSfx');
+        const overlay = document.getElementById('overlay');
+        const startBtn = document.getElementById('startBtn');
+
+        let particles = [];
+        let canPlaySfx = false;
+
+        startBtn.addEventListener('click', () => {
+            overlay.style.opacity = '0';
+            setTimeout(() => overlay.style.display = 'none', 1000);
+            
+            // Set Background Music Volume (1.0 is max)
+            bgMusic.volume = 1.0; 
+            bgMusic.play();
+            
+            canPlaySfx = true;
+            animate();
+        });
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x; this.y = y; this.color = color;
+                this.velocity = {
+                    x: (Math.random() - 0.5) * (window.innerWidth < 600 ? 6 : 12),
+                    y: (Math.random() - 0.5) * (window.innerWidth < 600 ? 6 : 12)
+                };
+                this.alpha = 1;
+                this.friction = 0.95;
+                this.gravity = 0.07;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 1.5, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+            update() {
+                this.velocity.x *= this.friction;
+                this.velocity.y *= this.friction;
+                this.velocity.y += this.gravity;
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= 0.01;
+            }
+        }
+
+        function createFirework() {
+            const x = Math.random() * canvas.width;
+            const y = Math.random() * (canvas.height * 0.6);
+            const colors = ['#BB2649', '#FFD700', '#FFFFFF', '#E16B8C'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            
+            // Trigger Lower Volume Sound
+            if (canPlaySfx) {
+                const soundClone = sfx.cloneNode();
+                soundClone.volume = 0.10; // ADJUSTED: 50% volume for subtle pop
+                soundClone.play();
+            }
+
+            for (let i = 0; i < 60; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(10, 10, 10, 0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Slightly slower firework frequency for a cleaner feel
+            if (Math.random() < 0.025) createFirework();
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                if (particles[i].alpha > 0) {
+                    particles[i].update();
+                    particles[i].draw();
+                } else {
+                    particles.splice(i, 1);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+    </script>
+</body>
+</html>
